@@ -176,7 +176,20 @@ body[data-cat=colors] .btn.next{color:#fff}
 .btn:disabled{opacity:.45;cursor:default}
 .gmiss{display:grid;gap:6px;margin:0 0 18px;text-align:left;font-size:15px;font-weight:600}
 .gmiss div{background:color-mix(in srgb,var(--field) 10%,var(--paper));border-radius:12px;padding:6px 12px}
-@media(max-width:700px){.route.g3{grid-template-columns:minmax(0,1fr)}}
+.sread{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.spage{width:100%;border-radius:16px;border:1px solid var(--line);box-shadow:0 8px 20px #0002;background:#fff}
+.stx{margin:0;font-size:clamp(19px,2.2vw,23px);font-weight:600;line-height:1.5;border-radius:10px;padding:2px 6px}
+.voc{display:grid;gap:6px}
+.stx mark,.rule mark{background:color-mix(in srgb,var(--acc) 55%,transparent);color:inherit;border-radius:6px;padding:0 4px}
+.rule{margin:0;font-size:clamp(18px,2.2vw,22px);font-weight:700;background:color-mix(in srgb,var(--field) 10%,var(--paper));border:2px dashed var(--field);border-radius:14px;padding:10px 14px}
+.ctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ctab{border-collapse:collapse;width:100%;background:color-mix(in srgb,var(--field) 6%,var(--paper));border-radius:14px;overflow:hidden;font-size:17px}
+.ctab caption{font-weight:800;font-size:20px;padding:4px 0 6px;text-align:left}
+.ctab td{padding:5px 10px;border-top:1px solid var(--line)}
+@media(max-width:560px){.ctabs{grid-template-columns:minmax(0,1fr)}}
+.vw{display:flex;justify-content:space-between;gap:12px;text-align:left;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--field) 7%,var(--paper));border:2px solid var(--line);font-size:16px}
+.vw:hover{border-color:var(--field)}.vw span{color:var(--soft);text-align:right}
+@media(max-width:700px){.route.g3,.sread{grid-template-columns:minmax(0,1fr)}.spage{max-width:360px;margin:0 auto}}
 .voice{background:#fff3cd;color:#5a4300;border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:14px}
 @media(max-width:1000px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
@@ -214,6 +227,12 @@ body[data-cat=colors] .btn.next{color:#fff}
         <span class="sthumb"><img src="grammar-poster.jpg" alt=""><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
         <span class="stxt"><small>Grammatik · Grammar study · 4:26</small><b>Grammar study</b><span>Modal verbs können, müssen, wollen, the sentence bracket, and mein/dein in Nominativ and Akkusativ.</span><span class="sgo">Grammatik lernen <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
       </button>
+    </div>
+    <div>
+      <h2>Geschichte verstehen · Story questions</h2>
+      <p>Read the book or watch the story video, then answer the questions for each part of the story.</p>
+      <div class="go" style="margin-top:12px"><a class="btn" href="story.pdf" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5c-1.1-.3-2.3-.5-3.5-.5-2 0-4 .4-5.5 1.5-1.5-1.1-3.5-1.5-5.5-1.5S2.5 4.9 1 6v14.6c1.5-1.1 3.5-1.6 5.5-1.6s4 .4 5.5 1.5c1.5-1.1 3.5-1.5 5.5-1.5 1.2 0 2.4.1 3.5.5V5zm0 13.5c-1.1-.3-2.3-.5-3.5-.5-1.7 0-4.1.6-5.5 1.5V8c1.4-.9 3.8-1.5 5.5-1.5 1.2 0 2.4.2 3.5.5v11.5z"/></svg>Buch lesen · Read the book (PDF)</a></div>
+      <div class="route g3" id="sRoute"></div>
     </div>
     <div>
       <h2>Grammatik üben · Grammar practice</h2>
@@ -489,10 +508,20 @@ function finish(){const pc=Math.round(R.score/R.max*100),st=pc>=90?3:pc>=70?2:pc
 
 /* ---------- grammar practice ---------- */
 const GL=[
- {id:'konj',c:'#b02f67',de:'Modalverben konjugieren',en:'Verb forms: können, müssen, wollen',hint:'Wähle die richtige Form · Choose the correct form of the verb.'},
- {id:'wahl',c:'#2b7f9e',de:'können, wollen oder müssen?',en:'Choose the modal verb that fits',hint:'Wähle aus! · Choose the verb that fits the sentence.'},
- {id:'satz',c:'#2f6e3b',de:'Satzklammer · Satzbau',en:'Word order: verb in position 2, infinitive at the end',hint:'Wähle aus! · The infinitive goes to the end.'}];
-// lesson|type|prompt|correct|wrong|wrong — M: ___ is a gap (" … " fills two gaps), B: build the sentence, O: put the words in order
+ {id:'konj',g:'gram',sm:'Lektion 1',c:'#b02f67',de:'Modalverben konjugieren',en:'Verb forms: können, müssen, wollen',hint:'Wähle die richtige Form · Choose the correct form of the verb.'},
+ {id:'wahl',g:'gram',sm:'Lektion 2',c:'#2b7f9e',de:'können, wollen oder müssen?',en:'Choose the modal verb that fits',hint:'Wähle aus! · Choose the verb that fits the sentence.'},
+ {id:'satz',g:'gram',sm:'Lektion 3',c:'#2f6e3b',de:'Satzklammer · Satzbau',en:'Word order: verb in position 2, infinitive at the end',hint:'Wähle aus! · The infinitive goes to the end.'},
+ {id:'s1',g:'story',sm:'Buch Seite 8',pg:8,c:'#2b7f9e',de:'Teil 1 · Ins Dorf',en:'Into the village: sun and a rainbow',
+  txt:'PB3 und Petra gehen mit Alex ins Dorf. Sie wollen Obst und Gemüse kaufen. Jetzt scheint die Sonne, und sie sehen einen Regenbogen. PB3 und Petra freuen sich. Alex freut sich auch.',
+  voc:'gehen=go;ins Dorf=to the village;wollen=want;Obst=fruit;Gemüse=vegetables;kaufen=buy;scheint die Sonne=the sun is shining;sehen=see;einen Regenbogen=a rainbow;freuen sich=are happy / are glad;auch=also'},
+ {id:'s2',g:'story',sm:'Buch Seite 9',pg:9,c:'#c67812',de:'Teil 2 · Die Kiste',en:'PB3 and Petra hide in a box',
+  txt:'Sie sind im Dorf. PB3 und Petra steigen in eine Kiste, damit sie niemand sieht. Alex hilft ihnen. „Danke, Alex.“',
+  voc:'Sie sind im Dorf=They are in the village;steigen in eine Kiste=get into a box;damit=so that;niemand=nobody;sieht=sees;hilft=helps;Danke=Thank you;Alex hilft ihnen=Alex helps them'},
+ {id:'s3',g:'story',sm:'Buch Seite 10',pg:10,c:'#2f6e3b',de:'Teil 3 · Auf dem Markt',en:'Alex buys fruit and vegetables',
+  txt:'Alex kauft Obst und Gemüse. Er kauft Zitronen und Karotten und Kartoffeln und Orangen und Zwiebeln und Bananen und Trauben und Birnen und Tomaten und eine halbe Wassermelone. PB3 und Petra schauen aus der Kiste. Alles ist so interessant! Sie freuen sich!',
+  voc:'kauft=buys;Obst und Gemüse=fruit and vegetables;Zitronen=lemons;Karotten=carrots;Kartoffeln=potatoes;Orangen=oranges;Zwiebeln=onions;Bananen=bananas;Trauben=grapes;Birnen=pears;Tomaten=tomatoes;eine halbe Wassermelone=half a watermelon;schauen aus der Kiste=look out of the box;Alles ist so interessant!=Everything is so interesting!;Sie freuen sich=They are happy / excited'}];
+// lesson|type|prompt|correct|wrong|wrong — M: ___ is a gap (" … " fills two gaps), B: build the sentence, O: put the words in order,
+// Q: story question (text in brackets is not read aloud), R: richtig/falsch statement|R or F|correction from the book
 const GRAW=`konj|M|ich ___ (können)|kann|kannst|können
 konj|M|ich ___ (müssen)|muss|musst|müssen
 konj|M|du ___ (müssen)|musst|muss|müsst
@@ -517,7 +546,7 @@ wahl|M|Ich ___ nicht Ski fahren, aber ich ___ es lernen.|kann … will|will … 
 wahl|M|Max ___ heute nicht kommen. Er ___ noch lernen.|kann … muss|muss … kann|will … kann
 wahl|M|Wir ___ im Sommer nach Spanien fahren.|wollen|müssen|will
 wahl|M|___ ich bitte dein Handy nehmen?|Kann|Muss|Will
-wahl|M|Sara ___ Deutsch lernen. Sie ___ also einen Deutschkurs besuchen.|will … muss|muss … will|kann … will
+wahl|M|Sara ___ Deutsch lernen. Sie ___ also einen Deutschkurs besuchen.|muss … will|will … kann|kann … muss
 wahl|M|___ wir heute Abend ins Kino gehen?|Wollen|Müssen|Willst
 wahl|M|Es ist schon spät. Ich ___ jetzt nach Hause gehen.|muss|kann|will
 wahl|M|Jury ___ sehr gut Deutsch sprechen.|kann|muss|will
@@ -527,31 +556,80 @@ satz|B|ich · heute Abend · wollen · gehen · ins Kino|Ich will heute Abend in
 satz|B|Tina · zu Hause · heute · müssen · bleiben|Tina muss heute zu Hause bleiben.|Tina muss bleiben heute zu Hause.|Tina heute muss zu Hause bleiben.
 satz|B|Herr Meier · Englisch sprechen · können · nicht|Herr Meier kann nicht Englisch sprechen.|Herr Meier kann nicht sprechen Englisch.|Herr Meier nicht kann Englisch sprechen.
 satz|B|wir · besuchen · wollen · einen Skikurs|Wir wollen einen Skikurs besuchen.|Wir wollen besuchen einen Skikurs.|Wir besuchen wollen einen Skikurs.
-satz|B|Tina · Tennis spielen · wollen · und · in den Tennisclub gehen|Tina will Tennis spielen und in den Tennisclub gehen.|Tina will spielen Tennis und in den Tennisclub gehen.|Tina Tennis spielen will und in den Tennisclub gehen.
+satz|B|Tina · Tennis spielen · wollen · und · in den Tennisclub gehen|Tina will in den Tennisclub gehen und Tennis spielen.|Tina will gehen in den Tennisclub und spielen Tennis.|Tina in den Tennisclub will gehen und Tennis spielen.
 satz|O|Yossef kann sehr gut schwimmen.
-satz|O|Was kannst du machen?`;
+satz|O|Was kannst du machen?
+s1|R|PB3 und Petra gehen mit Alex ins Dorf.|R
+s1|R|Sie wollen Fleisch und Brot kaufen.|F|Sie wollen Obst und Gemüse kaufen.
+s1|R|Jetzt regnet es.|F|Jetzt scheint die Sonne.
+s1|R|Sie sehen einen Regenbogen.|R
+s1|R|PB3 ist traurig.|F|PB3 und Petra freuen sich.
+s1|R|Alex freut sich auch.|R
+s2|Q|Warum steigen PB3 und Petra in eine Kiste?<br><small class="qhint">Why do PB3 and Petra get into a box?</small>|Weil sie nicht gesehen werden wollen. (Because they don't want to be seen.)|Weil sie schlafen wollen. (Because they want to sleep.)|Weil sie spielen wollen. (Because they want to play.)
+s2|Q|Was macht Alex?<br><small class="qhint">What does Alex do?</small>|Er hilft PB3 und Petra. (He helps PB3 and Petra.)|Er läuft weg. (He runs away.)|Er kauft Obst. (He buys fruit.)
+s2|Q|Wo sind sie?<br><small class="qhint">Where are they?</small>|Im Dorf (In the village)|In der Schule (At school)|Im Wald (In the forest)
+s2|R|PB3 und Petra sind im Dorf.|R
+s2|R|PB3 und Petra verstecken sich in einer Tasche.|F|Sie steigen in eine Kiste.
+s2|R|Alex hilft PB3 und Petra.|R
+s2|R|Jemand sieht PB3 und Petra.|F|Sie steigen in eine Kiste, damit sie niemand sieht.
+s3|Q|Was kauft Alex NICHT?|Äpfel|Bananen|Tomaten
+s3|Q|Was machen PB3 und Petra?|Sie schauen aus der Kiste.|Sie laufen weg.|Sie essen eine Wassermelone.
+s3|Q|Wie ist alles für PB3 und Petra?|interessant|langweilig|komisch
+s3|R|Alex kauft Obst und Gemüse.|R
+s3|R|Er kauft eine ganze Wassermelone.|F|Er kauft eine halbe Wassermelone.
+s3|R|PB3 und Petra schlafen in der Kiste.|F|Sie schauen aus der Kiste.
+s3|R|PB3 und Petra freuen sich.|R`;
+// grammar lessons open with the rules and vocabulary from the W1 slides (Die Modalverben, KB S.8–10)
+const PRON=['ich','du','er, sie, es','wir','ihr','sie / Sie'];
+const ctab=(v,f)=>`<table class="ctab"><caption>${v}</caption>${f.split(' ').map((x,i)=>`<tr><td>${PRON[i]}</td><td><b>${x}</b></td></tr>`).join('')}</table>`;
+Object.assign(GL[0],{
+ learn:`<p class="stx">Die Modalverben: <b>können, müssen, wollen</b> (also: sollen, dürfen, mögen). The forms for <b>ich</b> and <b>er, sie, es</b> are the same and have no ending.</p>
+ <div class="ctabs">${ctab('können','kann kannst kann können könnt können')}${ctab('müssen','muss musst muss müssen müsst müssen')}${ctab('wollen','will willst will wollen wollt wollen')}</div>`,
+ voc:'können=can / to be able to;müssen=must / to have to;wollen=to want (to);sollen=should (also a modal verb);dürfen=may / to be allowed to (also a modal verb);mögen=to like (also a modal verb)'});
+Object.assign(GL[1],{
+ learn:`<p class="stx"><b>können</b> = can (I am able to) · <b>wollen</b> = want to · <b>müssen</b> = must / have to</p>
+ <p class="stx" style="font-weight:500">Ich <mark>kann</mark> gut schwimmen.<br>Ich <mark>will</mark> Ski fahren lernen.<br>Ich <mark>muss</mark> meine Hausaufgaben machen.</p>`,
+ voc:'Ski fahren=to ski;lernen=to learn;heute=today;noch=still / yet;im Sommer=in summer;nach Spanien fahren=to travel to Spain;das Handy=mobile phone;nehmen=to take;einen Deutschkurs besuchen=to take a German course;heute Abend=this evening;ins Kino gehen=to go to the cinema;Es ist schon spät.=It is already late.;nach Hause gehen=to go home'});
+Object.assign(GL[2],{
+ learn:`<p class="stx">Wie kann man einen Satz bilden? · How do you build a sentence?</p>
+ <p class="rule">Subjekt + <mark>Modalverb</mark> + Objekt … + <mark>Verb (Infinitiv)</mark> am Ende</p>
+ <p class="stx" style="font-weight:500">Ich <mark>will</mark> Ski fahren <mark>lernen</mark>.<br>Ich <mark>muss</mark> meine Hausaufgaben <mark>machen</mark>.</p>
+ <p class="qhint">The modal verb is in position 2. The second verb goes to the end in the infinitive (ending -en / -n).</p>`,
+ voc:'zu Hause bleiben=to stay at home;Englisch sprechen=to speak English;einen Skikurs besuchen=to take a ski course;Tennis spielen=to play tennis;in den Tennisclub gehen=to go to the tennis club;schwimmen=to swim;machen=to do / to make'});
 const GQ=GRAW.split('\n').map(l=>{const[l2,t,p,...opts]=l.split('|');return{l:l2,t,p,opts}});
 let G=null;
-$('gRoute').innerHTML=GL.map((l,k)=>`<button class="stop" style="--c:${l.c}" data-g="${l.id}"><small>Lektion ${k+1} · ${GQ.filter(q=>q.l===l.id).length} questions</small><b>${l.de}</b><span class="gl">${l.en}</span></button>`).join('');
-$('gRoute').onclick=e=>{const b=e.target.closest('[data-g]');if(b)startGram(b.dataset.g)};
+[['gRoute','gram'],['sRoute','story']].forEach(([el,g])=>{
+ $(el).innerHTML=GL.filter(l=>l.g===g).map(l=>`<button class="stop" style="--c:${l.c}" data-g="${l.id}"><small>${l.sm} · ${GQ.filter(q=>q.l===l.id).length} questions</small><b>${l.de}</b><span class="gl">${l.en}</span></button>`).join('');
+ $(el).onclick=e=>{const b=e.target.closest('[data-g]');if(b)startGram(b.dataset.g)}});
 function startGram(id){stop();closeOv();const L=GL.find(l=>l.id===id);document.body.dataset.cat='review';segs('',0);$('count').textContent='Grammatik · Grammar';
- G={L,qs:GQ.filter(q=>q.l===id),k:0,score:0,miss:[]};show('review');gStep()}
+ G={L,qs:GQ.filter(q=>q.l===id),k:0,score:0,miss:[]};show('review');L.voc?gRead():gStep()}
+// story lessons open with the book page, its text and the page's word list before the questions
+function gRead(){const L=G.L,voc=L.voc.split(';').map(p=>p.split('='));
+ $('review').innerHTML=`<div class="q"><div class="qh"><h2>${L.de}</h2><span>${L.sm} · Lesen &amp; lernen</span></div>
+ <div class="${L.pg?'sread':''}">${L.pg?`<img class="spage" src="img/book${L.pg}.jpg" alt="Book page ${L.pg}">`:''}
+ <div style="display:grid;gap:14px;align-content:start">${L.txt?`<div style="display:flex;gap:10px;align-items:start"><p class="stx" id="sTx">${L.txt}</p><button class="mini" id="sSay" aria-label="Hear the text"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button></div>`:''}${L.learn||''}
+ <div><div class="qhint" style="margin-bottom:6px">Wortschatz · Vocabulary (tap a word to hear it)</div><div class="voc">${voc.map(([d,e],k)=>`<button class="vw" data-v="${k}"><b>${d}</b><span>${e}</span></button>`).join('')}</div></div></div></div>
+ <div style="text-align:right"><button class="btn next" id="gGo">Start the questions · ${G.qs.length} Fragen</button></div></div>`;
+ if(L.txt)$('sSay').onclick=()=>seq([[$('sTx'),L.txt,'de',.75,0]]);
+ $('review').querySelector('.voc').onclick=e=>{const b=e.target.closest('.vw');if(b)seq([[b,voc[+b.dataset.v][0],'de',.7,0]])};
+ $('gGo').onclick=()=>{stop();gStep()}}
 function gHead(){const T=G.qs.length;return`<div class="qh"><h2>${G.L.de}</h2><span>Question ${G.k+1} of ${T} · Score ${G.score}/${T}</span></div><div class="qbar"><i style="width:${G.k/T*100}%"></i></div>`}
 function gDone(ok,full,shown){if(ok)G.score++;else G.miss.push(full);
  $('fb').className='fb '+(ok?'ok':'no');$('fb').textContent=ok?'Richtig! Correct!':`Leider falsch. Richtig ist: ${shown}`;
  seq([[null,ok?'Richtig!':'Leider falsch.','de',.9,250],[null,full,'de',.75,0]]);
  $('qNext').classList.remove('hide');$('qNext').focus();$('qNext').onclick=()=>{G.k++;gStep()}}
 function gStep(){if(G.k>=G.qs.length)return gFinish();const q=G.qs[G.k];if(q.t==='O')return gOrder(q);
- const right=q.opts[0],opts=shuf(q.opts),parts=right.split(' … ');
+ const rf=q.t==='R',right=rf?(q.opts[0]==='R'?'Richtig':'Falsch'):q.opts[0],opts=rf?['Richtig','Falsch']:shuf(q.opts),parts=right.split(' … ');
  const filled=()=>{let i=0;return q.p.replace(/___/g,()=>`<mark>${parts[i++]}</mark>`)};
- const full=q.t==='B'?right:filled().replace(/<\/?mark>/g,'').replace(/\s*\(.*?\)/g,'');
- $('review').innerHTML=`<div class="q">${gHead()}<div class="qhint">${q.t==='B'?'Bilde Sätze! · Choose the correct sentence.':G.L.hint}</div>
- <div class="qtext" id="gq">${q.t==='B'?q.p:q.p.replace(/___/g,'<span class="gap">…</span>')}</div>
+ const full=(q.t==='M'?filled().replace(/<\/?mark>/g,''):rf?(q.opts[0]==='R'?q.p:q.opts[1]):right).replace(/\s*\(.*?\)/g,'');
+ const shown=rf&&q.opts[1]?`${right} — ${q.opts[1]}`:right;
+ $('review').innerHTML=`<div class="q">${gHead()}<div class="qhint">${{B:'Bilde Sätze! · Choose the correct sentence.',R:'Richtig oder falsch? · True or false?',Q:'Wähle aus! · Choose the right answer.'}[q.t]||G.L.hint}</div>
+ <div class="qtext" id="gq">${q.t==='M'?q.p.replace(/___/g,'<span class="gap">…</span>'):q.p}</div>
  <div class="opts ${opts.some(o=>o.length>18)?'one':''}">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div><div class="fb" id="fb"></div>
  <div style="text-align:right"><button class="btn next hide" id="qNext">Next</button></div></div>`;
  let done=false;$('review').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=opts[+b.dataset.k]===right;
   b.classList.add(ok?'ok':'no');if(!ok)$('review').querySelector(`.opt[data-k="${opts.indexOf(right)}"]`).classList.add('ok');
-  if(q.t==='M')$('gq').innerHTML=filled();gDone(ok,full,right)})}
+  if(q.t==='M')$('gq').innerHTML=filled();gDone(ok,full,shown)})}
 function gOrder(q){const words=q.p.split(' ');let bank=words.slice(),ans=[],done=false;
  for(let t=0;t<20&&bank.join(' ')===q.p;t++)bank=shuf(words);
  $('review').innerHTML=`<div class="q">${gHead()}<div class="qhint">Ordne! · Tap the words in the right order. Tap a word again to take it back.</div>
@@ -563,7 +641,7 @@ function gOrder(q){const words=q.p.split(' ');let bank=words.slice(),ans=[],done
  $('review').querySelector('.q').onclick=e=>{const c=e.target.closest('.chip');if(!c||done)return;
   if(c.dataset.b!==undefined)ans.push(bank.splice(+c.dataset.b,1)[0]);else bank.push(ans.splice(+c.dataset.a,1)[0]);draw()};
  $('oCheck').onclick=()=>{if(done||bank.length)return;done=true;const ok=ans.join(' ')===q.p;$('oAns').classList.add(ok?'ok':'no');$('oCheck').classList.add('hide');gDone(ok,q.p,q.p)}}
-function gFinish(){const T=G.qs.length,pc=Math.round(G.score/T*100),st=pc>=90?3:pc>=70?2:pc>=50?1:0,k=GL.indexOf(G.L),nx=GL[k+1];
+function gFinish(){const T=G.qs.length,pc=Math.round(G.score/T*100),st=pc>=90?3:pc>=70?2:pc>=50?1:0,k=GL.indexOf(G.L),nx=GL[k+1]&&GL[k+1].g===G.L.g?GL[k+1]:null;
  const msg=pc>=90?'Ausgezeichnet!':pc>=70?'Sehr gut!':pc>=50?'Gut gemacht!':'Weiter üben!';
  $('review').innerHTML='';
  overlay(`<div class="stars">${[0,1,2].map(i=>STAR.replace('<svg',`<svg style="animation-delay:${.15+i*.15}s;${i<st?'':'fill:#ccc'}"`)).join('')}</div>
