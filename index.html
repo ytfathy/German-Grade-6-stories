@@ -180,6 +180,22 @@ body[data-cat=colors] .btn.next{color:#fff}
 .spage{width:100%;border-radius:16px;border:1px solid var(--line);box-shadow:0 8px 20px #0002;background:#fff}
 .stx{margin:0;font-size:clamp(19px,2.2vw,23px);font-weight:600;line-height:1.5;border-radius:10px;padding:2px 6px}
 .voc{display:grid;gap:6px}
+/* exam */
+.opt.pick,.ordans.pick{border-color:var(--field);box-shadow:0 0 0 3px var(--acc)}
+.exl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.exi{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--field) 6%,var(--paper));cursor:pointer}
+.exi:has(input:checked){border-color:var(--field)}
+.exi input{width:22px;height:22px;accent-color:var(--field);flex:none}
+.exi span{display:grid}.exi small,.hrow small{color:var(--soft)}
+.q h3{margin:0;font-size:20px}
+.rtop{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.rrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) auto;gap:10px;align-items:center;padding:4px 0;font-weight:600}
+.rbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.rbar i{display:block;height:100%;background:var(--ok)}
+.rwrong{display:grid;gap:8px}.rwrong>div{border:2px solid var(--line);border-left:6px solid var(--bad);border-radius:12px;padding:8px 12px;font-weight:600}
+.rok{color:var(--ok);margin-top:4px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.hrow .btn{min-height:44px}
+@media(max-width:700px){.exl{grid-template-columns:minmax(0,1fr)}.rrow{grid-template-columns:minmax(0,1fr) auto}.rrow .rbar{display:none}.hrow{grid-template-columns:minmax(0,1fr) auto}}
 .stx mark,.rule mark{background:color-mix(in srgb,var(--acc) 55%,transparent);color:inherit;border-radius:6px;padding:0 4px}
 .rule{margin:0;font-size:clamp(18px,2.2vw,22px);font-weight:700;background:color-mix(in srgb,var(--field) 10%,var(--paper));border:2px dashed var(--field);border-radius:14px;padding:10px 14px}
 .ctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -238,6 +254,11 @@ body[data-cat=colors] .btn.next{color:#fff}
       <h2>Grammatik üben · Grammar practice</h2>
       <p>Watch the grammar video, then practise the modal verbs in 3 short lessons.</p>
       <div class="route g3" id="gRoute"></div>
+    </div>
+    <div>
+      <h2>Prüfung · Exam</h2>
+      <p>Make your own exam from the lessons you choose. Your results are saved on this device, and you can retry the questions you got wrong.</p>
+      <div class="go" style="margin-top:12px"><button class="btn next" id="btnExam">Prüfung erstellen · Create an exam</button><button class="btn" id="btnRes">Meine Ergebnisse · My results</button></div>
     </div>
     <div>
       <h1>Wortschatz lernen · Learn the words</h1>
@@ -602,7 +623,13 @@ let G=null;
  $(el).innerHTML=GL.filter(l=>l.g===g).map(l=>`<button class="stop" style="--c:${l.c}" data-g="${l.id}"><small>${l.sm} · ${GQ.filter(q=>q.l===l.id).length} questions</small><b>${l.de}</b><span class="gl">${l.en}</span></button>`).join('');
  $(el).onclick=e=>{const b=e.target.closest('[data-g]');if(b)startGram(b.dataset.g)}});
 function startGram(id){stop();closeOv();const L=GL.find(l=>l.id===id);document.body.dataset.cat='review';segs('',0);$('count').textContent='Grammatik · Grammar';
- G={L,qs:GQ.filter(q=>q.l===id),k:0,score:0,miss:[]};show('review');L.voc?gRead():gStep()}
+ G={L,title:L.de,qs:GQ.filter(q=>q.l===id),k:0,score:0,miss:[],res:[]};show('review');L.voc?gRead():gStep()}
+const qKey=q=>q.l+'|'+q.p,QBYKEY=new Map(GQ.map(q=>[qKey(q),q])),lessonOf=q=>GL.find(l=>l.id===q.l);
+// the right answer of a question, the full German sentence to read aloud, and the text shown as the correct answer
+function qInfo(q){const rf=q.t==='R',right=q.t==='O'?q.p:rf?(q.opts[0]==='R'?'Richtig':'Falsch'):q.opts[0],parts=right.split(' … ');
+ const filled=()=>{let i=0;return q.p.replace(/___/g,()=>`<mark>${parts[i++]}</mark>`)};
+ const full=(q.t==='M'?filled().replace(/<\/?mark>/g,''):rf?(q.opts[0]==='R'?q.p:q.opts[1]):right).replace(/\s*\(.*?\)/g,'');
+ return{rf,right,filled,full,shown:rf&&q.opts[1]?`${right} — ${q.opts[1]}`:right}}
 // story lessons open with the book page, its text and the page's word list before the questions
 function gRead(){const L=G.L,voc=L.voc.split(';').map(p=>p.split('='));
  $('review').innerHTML=`<div class="q"><div class="qh"><h2>${L.de}</h2><span>${L.sm} · Lesen &amp; lernen</span></div>
@@ -613,23 +640,23 @@ function gRead(){const L=G.L,voc=L.voc.split(';').map(p=>p.split('='));
  if(L.txt)$('sSay').onclick=()=>seq([[$('sTx'),L.txt,'de',.75,0]]);
  $('review').querySelector('.voc').onclick=e=>{const b=e.target.closest('.vw');if(b)seq([[b,voc[+b.dataset.v][0],'de',.7,0]])};
  $('gGo').onclick=()=>{stop();gStep()}}
-function gHead(){const T=G.qs.length;return`<div class="qh"><h2>${G.L.de}</h2><span>Question ${G.k+1} of ${T} · Score ${G.score}/${T}</span></div><div class="qbar"><i style="width:${G.k/T*100}%"></i></div>`}
-function gDone(ok,full,shown){if(ok)G.score++;else G.miss.push(full);
- $('fb').className='fb '+(ok?'ok':'no');$('fb').textContent=ok?'Richtig! Correct!':`Leider falsch. Richtig ist: ${shown}`;
- seq([[null,ok?'Richtig!':'Leider falsch.','de',.9,250],[null,full,'de',.75,0]]);
+function gHead(){const T=G.qs.length;return`<div class="qh"><h2>${G.title}</h2><span>Question ${G.k+1} of ${T}${G.exam?'':` · Score ${G.score}/${T}`}</span></div><div class="qbar"><i style="width:${G.k/T*100}%"></i></div>`}
+function gDone(ok,full,shown){if(ok)G.score++;else G.miss.push(full);G.res.push({k:qKey(G.qs[G.k]),ok});
+ if(G.exam){$('fb').className='fb';$('fb').textContent='Antwort gespeichert · Answer saved'}
+ else{$('fb').className='fb '+(ok?'ok':'no');$('fb').textContent=ok?'Richtig! Correct!':`Leider falsch. Richtig ist: ${shown}`;
+  seq([[null,ok?'Richtig!':'Leider falsch.','de',.9,250],[null,full,'de',.75,0]])}
+ $('qNext').textContent=G.exam&&G.k===G.qs.length-1?'Finish · Bericht':'Next';
  $('qNext').classList.remove('hide');$('qNext').focus();$('qNext').onclick=()=>{G.k++;gStep()}}
 function gStep(){if(G.k>=G.qs.length)return gFinish();const q=G.qs[G.k];if(q.t==='O')return gOrder(q);
- const rf=q.t==='R',right=rf?(q.opts[0]==='R'?'Richtig':'Falsch'):q.opts[0],opts=rf?['Richtig','Falsch']:shuf(q.opts),parts=right.split(' … ');
- const filled=()=>{let i=0;return q.p.replace(/___/g,()=>`<mark>${parts[i++]}</mark>`)};
- const full=(q.t==='M'?filled().replace(/<\/?mark>/g,''):rf?(q.opts[0]==='R'?q.p:q.opts[1]):right).replace(/\s*\(.*?\)/g,'');
- const shown=rf&&q.opts[1]?`${right} — ${q.opts[1]}`:right;
- $('review').innerHTML=`<div class="q">${gHead()}<div class="qhint">${{B:'Bilde Sätze! · Choose the correct sentence.',R:'Richtig oder falsch? · True or false?',Q:'Wähle aus! · Choose the right answer.'}[q.t]||G.L.hint}</div>
+ const {rf,right,filled,full,shown}=qInfo(q),opts=rf?['Richtig','Falsch']:shuf(q.opts);
+ $('review').innerHTML=`<div class="q">${gHead()}<div class="qhint">${{B:'Bilde Sätze! · Choose the correct sentence.',R:'Richtig oder falsch? · True or false?',Q:'Wähle aus! · Choose the right answer.'}[q.t]||lessonOf(q).hint}</div>
  <div class="qtext" id="gq">${q.t==='M'?q.p.replace(/___/g,'<span class="gap">…</span>'):q.p}</div>
  <div class="opts ${opts.some(o=>o.length>18)?'one':''}">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div><div class="fb" id="fb"></div>
  <div style="text-align:right"><button class="btn next hide" id="qNext">Next</button></div></div>`;
  let done=false;$('review').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=opts[+b.dataset.k]===right;
-  b.classList.add(ok?'ok':'no');if(!ok)$('review').querySelector(`.opt[data-k="${opts.indexOf(right)}"]`).classList.add('ok');
-  if(q.t==='M')$('gq').innerHTML=filled();gDone(ok,full,shown)})}
+  if(G.exam)b.classList.add('pick');
+  else{b.classList.add(ok?'ok':'no');if(!ok)$('review').querySelector(`.opt[data-k="${opts.indexOf(right)}"]`).classList.add('ok');if(q.t==='M')$('gq').innerHTML=filled()}
+  gDone(ok,full,shown)})}
 function gOrder(q){const words=q.p.split(' ');let bank=words.slice(),ans=[],done=false;
  for(let t=0;t<20&&bank.join(' ')===q.p;t++)bank=shuf(words);
  $('review').innerHTML=`<div class="q">${gHead()}<div class="qhint">Ordne! · Tap the words in the right order. Tap a word again to take it back.</div>
@@ -640,8 +667,8 @@ function gOrder(q){const words=q.p.split(' ');let bank=words.slice(),ans=[],done
  draw();
  $('review').querySelector('.q').onclick=e=>{const c=e.target.closest('.chip');if(!c||done)return;
   if(c.dataset.b!==undefined)ans.push(bank.splice(+c.dataset.b,1)[0]);else bank.push(ans.splice(+c.dataset.a,1)[0]);draw()};
- $('oCheck').onclick=()=>{if(done||bank.length)return;done=true;const ok=ans.join(' ')===q.p;$('oAns').classList.add(ok?'ok':'no');$('oCheck').classList.add('hide');gDone(ok,q.p,q.p)}}
-function gFinish(){const T=G.qs.length,pc=Math.round(G.score/T*100),st=pc>=90?3:pc>=70?2:pc>=50?1:0,k=GL.indexOf(G.L),nx=GL[k+1]&&GL[k+1].g===G.L.g?GL[k+1]:null;
+ $('oCheck').onclick=()=>{if(done||bank.length)return;done=true;const ok=ans.join(' ')===q.p;$('oAns').classList.add(G.exam?'pick':ok?'ok':'no');$('oCheck').classList.add('hide');gDone(ok,q.p,q.p)}}
+function gFinish(){if(G.exam)return eFinish();const T=G.qs.length,pc=Math.round(G.score/T*100),st=pc>=90?3:pc>=70?2:pc>=50?1:0,k=GL.indexOf(G.L),nx=GL[k+1]&&GL[k+1].g===G.L.g?GL[k+1]:null;
  const msg=pc>=90?'Ausgezeichnet!':pc>=70?'Sehr gut!':pc>=50?'Gut gemacht!':'Weiter üben!';
  $('review').innerHTML='';
  overlay(`<div class="stars">${[0,1,2].map(i=>STAR.replace('<svg',`<svg style="animation-delay:${.15+i*.15}s;${i<st?'':'fill:#ccc'}"`)).join('')}</div>
@@ -650,6 +677,45 @@ function gFinish(){const T=G.qs.length,pc=Math.round(G.score/T*100),st=pc>=90?3:
  <div class="go" style="justify-content:center">${nx?`<button class="btn next" id="gNx">Weiter: ${nx.de}</button>`:''}<button class="btn" id="gAgain">Practise again</button><button class="btn" id="gHome">Home page</button></div>`,st?['#ffd23f','#ff7a52','#b6e84a','#7fb0ff']:['#ffd23f']);
  say(msg,'de',.85);
  if(nx)$('gNx').onclick=()=>startGram(nx.id);$('gAgain').onclick=()=>startGram(G.L.id);$('gHome').onclick=home}
+
+/* ---------- exam: choose lessons, save results in this browser, report, retry wrong ---------- */
+// shortcut: results live only in this browser (last 50); move them to Supabase if teachers need to see them.
+const EKEY='pb3_exams',eLoad=()=>{try{return JSON.parse(store.get(EKEY))||[]}catch(e){return[]}},eSave=a=>store.set(EKEY,JSON.stringify(a.slice(0,50)));
+const eGrade=pc=>pc>=90?'Ausgezeichnet!':pc>=70?'Sehr gut!':pc>=50?'Gut gemacht!':'Weiter üben!';
+function eView(label){stop();closeOv();document.body.dataset.cat='review';segs('',0);$('count').textContent=label;show('review')}
+function eBuild(){eView('Prüfung · Exam');
+ $('review').innerHTML=`<div class="q"><div class="qh"><h2>Prüfung erstellen · Create an exam</h2></div>
+ <p class="qhint" style="margin:0">Choose the lessons for your exam. The questions are mixed. You see your result and the correct answers at the end.</p>
+ ${[['story','Geschichte · Story'],['gram','Grammatik · Grammar']].map(([g,t])=>`<div><h3>${t}</h3><div class="exl">${GL.filter(l=>l.g===g).map(l=>`<label class="exi"><input type="checkbox" value="${l.id}"><span><b>${l.de}</b><small>${GQ.filter(q=>q.l===l.id).length} questions</small></span></label>`).join('')}</div></div>`).join('')}
+ <div class="go"><button class="btn next" id="eGo" disabled>Start</button><button class="btn" id="eAll">Alle wählen · Select all</button><button class="btn" id="eHist">Meine Ergebnisse · My results</button></div></div>`;
+ const box=[...$('review').querySelectorAll('input')],picked=()=>box.filter(b=>b.checked).map(b=>b.value),
+  upd=()=>{const n=GQ.filter(q=>picked().includes(q.l)).length;$('eGo').disabled=!n;$('eGo').textContent=n?`Start · ${n} Fragen`:'Start'};
+ box.forEach(b=>b.onchange=upd);
+ $('eAll').onclick=()=>{const all=box.every(b=>b.checked);box.forEach(b=>b.checked=!all);upd()};
+ $('eGo').onclick=()=>{const ids=picked();startExam(GQ.filter(q=>ids.includes(q.l)),ids.length===1?lessonOf({l:ids[0]}).de:`Prüfung · ${ids.length} Lektionen`,ids)};
+ $('eHist').onclick=eHist}
+function startExam(qs,title,lessons,retryOf){eView('Prüfung · Exam');G={exam:true,title,lessons,retryOf,qs:shuf(qs),k:0,score:0,miss:[],res:[]};gStep()}
+function eFinish(){const rec={id:Date.now(),date:new Date().toISOString(),title:G.title,lessons:G.lessons,retry:!!G.retryOf,items:G.res};
+ eSave([rec,...eLoad()]);eReport(rec,true)}
+function eReport(rec,fresh){eView('Prüfung · Bericht');
+ const items=rec.items.filter(x=>QBYKEY.has(x.k)),T=items.length,S=items.filter(x=>x.ok).length,pc=T?Math.round(S/T*100):0,wrong=items.filter(x=>!x.ok),msg=eGrade(pc);
+ const per=[...new Set(items.map(x=>QBYKEY.get(x.k).l))].map(id=>{const xs=items.filter(x=>QBYKEY.get(x.k).l===id);return{L:lessonOf({l:id}),ok:xs.filter(x=>x.ok).length,n:xs.length}});
+ const qtext=q=>q.t==='M'?q.p.replace(/___/g,'…'):q.t==='O'?'Ordne! · Put the words in order.':q.t==='B'?'Bilde Sätze: '+q.p:q.p;
+ $('review').innerHTML=`<div class="q"><div class="qh"><h2>Bericht · Report: ${rec.title}</h2><span>${new Date(rec.date).toLocaleString()}</span></div>
+ <div class="rtop"><div class="score">${S}/${T}</div><div><b style="font-size:24px">${pc}% · ${msg}</b><br><span class="qhint">${S} richtig · ${wrong.length} falsch${rec.retry?' · Wiederholung (retry)':''}</span></div></div>
+ <div><h3>Lektionen · Lessons</h3>${per.map(p=>`<div class="rrow"><span>${p.L.de}</span><span class="rbar"><i style="width:${p.ok/p.n*100}%"></i></span><span>${p.ok}/${p.n}</span></div>`).join('')}</div>
+ ${wrong.length?`<div><h3>Falsche Antworten · Wrong answers</h3><div class="rwrong">${wrong.map(x=>{const q=QBYKEY.get(x.k);return`<div><div>${qtext(q)}</div><div class="rok">✓ ${qInfo(q).shown}</div></div>`}).join('')}</div></div>`:'<p style="margin:0"><b>Alles richtig! Every answer is correct.</b></p>'}
+ <div class="go">${wrong.length?`<button class="btn next" id="eRetry">Falsche Fragen wiederholen · Retry ${wrong.length} wrong</button>`:''}<button class="btn" id="eNew">Neue Prüfung · New exam</button><button class="btn" id="eHist">Meine Ergebnisse · My results</button></div></div>`;
+ if(fresh)say(msg,'de',.85);
+ if(wrong.length)$('eRetry').onclick=()=>startExam(wrong.map(x=>QBYKEY.get(x.k)),'Wiederholung · '+rec.title.replace(/^Wiederholung · /,''),rec.lessons,rec.id);
+ $('eNew').onclick=eBuild;$('eHist').onclick=eHist}
+function eHist(){eView('Meine Ergebnisse');const all=eLoad();
+ $('review').innerHTML=`<div class="q"><div class="qh"><h2>Meine Ergebnisse · My results</h2><span>${all.length} saved on this device</span></div>
+ <div>${all.length?all.map((r,i)=>{const T=r.items.length,S=r.items.filter(x=>x.ok).length;return`<div class="hrow"><span><b>${r.title}</b><br><small>${new Date(r.date).toLocaleString()}</small></span><b>${S}/${T} · ${T?Math.round(S/T*100):0}%</b><button class="btn" data-r="${i}">Bericht · Report</button></div>`}).join(''):'<p class="qhint">No exams yet. Create your first exam.</p>'}</div>
+ <div class="go"><button class="btn next" id="eNew">Neue Prüfung · New exam</button>${all.length?'<button class="btn" id="eClr">Ergebnisse löschen · Clear results</button>':''}</div></div>`;
+ $('review').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>eReport(all[+b.dataset.r]));
+ $('eNew').onclick=eBuild;if(all.length)$('eClr').onclick=()=>{if(confirm('Delete all saved exam results on this device?')){eSave([]);eHist()}}}
+$('btnExam').onclick=eBuild;$('btnRes').onclick=eHist;
 
 segs('',0);
 }
