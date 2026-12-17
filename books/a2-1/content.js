@@ -3,6 +3,7 @@
    Questions:    mc {q,o:[right,...],x,img,say} · tf {q,a:1|0,x} · gap {q:'… ___ …',a:[accepted],x,img}
                  order {w:'sentence'} or {parts:[...]} · match {pairs} · listen {say,o}
    Every section can set x: the explanation shown after a wrong answer when a question has none. */
+const SPORTTAG = '<b>Lukas und Sara planen ihren Sporttag.</b><br>Lukas möchte Fußball spielen. Er braucht einen Ball und Sportschuhe. Sara will schwimmen. Sie braucht einen Badeanzug. Danach wollen sie zusammen Inlineskates fahren. Dafür brauchen sie Inlineskates und Helme. Am Ende des Tages möchten sie im Park joggen. Sie brauchen einen Jogginganzug.<br><br>';
 window.BOOK = {
 id: 'a2-1',
 title: 'Arbeitsheft für A2.1',
@@ -84,7 +85,17 @@ lessons: [
       { t: 'mc', q: 'Ich will Handball ___.', o: ['spielen', 'spiele', 'spielt'], x: 'After will the verb is the infinitive: spielen.' },
       { t: 'mc', q: 'Wir ___ nicht ___.', o: ['können … tanzen', 'kann … tanzt', 'kannt … tanze'], x: 'wir → können, infinitive tanzen at the end.' },
       { t: 'mc', q: 'Sie will Deutsch ___.', o: ['lernen', 'lernt', 'lerne'], x: 'After will: infinitive lernen.' },
-      { t: 'mc', q: 'Tina ___ joggen.', o: ['kann', 'kannst', 'können'], x: 'Tina = sie → kann.' } ] },
+      { t: 'mc', q: 'Tina ___ joggen.', o: ['kann', 'kannst', 'können'], x: 'Tina = sie → kann.' },
+      { t: 'mc', q: 'Wir ___ unsere Hausaufgaben machen.', o: ['müssen', 'wollen', 'können'], x: 'Homework is a duty → müssen.' },
+      { t: 'mc', q: 'Er hat nie Schwimmen gelernt. Er ___ nicht schwimmen.', o: ['kann', 'will', 'muss'], x: 'He never learned it, so he is not able to → kann.' },
+      { t: 'mc', q: 'Ich habe morgen Schule. Ich ___ jetzt schlafen. <small>(jetzt = now, schlafen = sleep)</small>', o: ['muss', 'kann', 'will'], x: 'School tomorrow → it is necessary → muss.' },
+      { t: 'mc', q: 'Wir haben Lust: Wir ___ heute ins Kino gehen. <small>(Kino = cinema)</small>', o: ['wollen', 'können', 'müssen'], x: 'We feel like it → it is our wish → wollen.' },
+      { t: 'mc', q: 'Ihr ___ sehr gut Fußball spielen.', o: ['könnt', 'wollt', 'müsst'], x: '„sehr gut“ is about ability → ihr könnt.' },
+      { t: 'mc', q: 'Ich habe Hunger. Ich ___ einen Apfel essen.', o: ['will', 'muss', 'kann'], x: 'I am hungry → it is my wish → will.' } ] },
+    { id: 'p5b', h: 'Formuliere Sätze bzw. Fragen · möchten, können, müssen', from: 'Modalverben', x: 'Statement: subject, modal verb in position 2, infinitive at the end. Question: the modal verb comes first. ich/er/sie → möchte, kann, muss · du → kannst · wir → können · ihr → müsst.', qs: [
+      { t: 'order', w: 'Ich möchte nach England fahren.' }, { t: 'order', w: 'Die Frau muss hart arbeiten.' },
+      { t: 'order', w: 'Können wir heute Abend ins Kino gehen?' }, { t: 'order', w: 'Kannst du 10 Kilometer laufen?' },
+      { t: 'order', w: 'Er möchte keinen Kaffee mehr trinken.' }, { t: 'order', w: 'Müsst ihr schon gehen?' } ] },
     { id: 'p6', h: 'Ergänze mit einen – ein – eine', from: 'S. 6', x: 'Check the article of the noun. Akkusativ: der → einen, das → ein, die → eine, Plural → no article.', qs: [
       { t: 'mc', q: 'Ich kann Tennis spielen. Ich brauche ___ Tennisschläger.', o: ['einen', 'ein', 'eine', '– (kein Artikel)'], x: 'der Tennisschläger → Akkusativ: einen.' },
       { t: 'mc', q: 'Lisa will Rad fahren. Sie braucht ___ Fahrrad.', o: ['ein', 'einen', 'eine', '– (kein Artikel)'], x: 'das Fahrrad → ein.' },
@@ -94,19 +105,32 @@ lessons: [
       { t: 'mc', q: 'Ich will joggen. Ich brauche ___ Sportschuhe.', o: ['– (kein Artikel)', 'einen', 'ein', 'eine'], x: 'Sportschuhe is plural → no article.' },
       { t: 'mc', q: 'Mark braucht ___ Skier.', o: ['– (kein Artikel)', 'einen', 'ein', 'eine'], x: 'die Skier is plural → no article.' },
       { t: 'mc', q: 'Ich finde ___ Surfbrett.', o: ['ein', 'einen', 'eine', '– (kein Artikel)'], x: 'das Surfbrett → ein.' },
-      { t: 'mc', q: 'Mein Vater braucht ___ Badeanzug.', o: ['einen', 'ein', 'eine', '– (kein Artikel)'], x: 'der Badeanzug → Akkusativ: einen.' } ] },
+      { t: 'mc', q: 'Mein Vater braucht ___ Badeanzug.', o: ['einen', 'ein', 'eine', '– (kein Artikel)'], x: 'der Badeanzug → Akkusativ: einen.' },
+      { t: 'mc', q: 'Ich brauche ___ Pferd.', o: ['ein', 'eine', 'einen'], x: 'das Pferd → ein.' },
+      { t: 'mc', q: 'Ich brauche ___ Badeanzug.', o: ['einen', 'ein', 'eine'], x: 'der Badeanzug → Akkusativ: einen.' },
+      { t: 'mc', q: 'Ich brauche ___ Badehose.', o: ['eine', 'ein', 'einen'], x: 'die Badehose → eine.' } ] },
     { id: 'p7a', h: 'Wähle aus! · Sportsachen', from: 'S. 7', qs: [
       { t: 'mc', q: 'Ich will joggen lernen. Ich brauche ___ Jogginganzug.', o: ['den', 'das', 'die'], x: 'der Jogginganzug → Akkusativ: den.' },
       { t: 'mc', q: 'Ich will reiten. Ich brauche ___ Pferd.', o: ['ein', 'eine', 'einen'], x: 'das Pferd → ein.' },
       { t: 'mc', q: 'Ich will ___ fahren. Ich brauche Skier.', o: ['Ski', 'Rad', 'reiten'], x: 'You need skis for Ski fahren.' },
       { t: 'mc', q: 'Ich will ___ spielen. Ich brauche einen Tennisschläger.', o: ['Tennis', 'Fußball', 'Gitarre'], x: 'A Tennisschläger is for Tennis.' },
       { t: 'mc', q: 'Ich will inlineskaten. Ich brauche ___ Inlineskates.', o: ['die', 'das', 'den'], x: 'Inlineskates is plural → die.' },
-      { t: 'mc', q: 'Ich will ___. Ich brauche ein Surfbrett.', o: ['surfen', 'joggen', 'reiten'], x: 'A Surfbrett is for surfen.' } ] },
+      { t: 'mc', q: 'Ich will ___. Ich brauche ein Surfbrett.', o: ['surfen', 'joggen', 'reiten'], x: 'A Surfbrett is for surfen.' },
+      { t: 'mc', q: 'Ich möchte Tennis spielen. Ich brauche ___.', o: ['einen Tennisschläger', 'einen Ball', 'ein Pferd'], x: 'For Tennis you need a Tennisschläger.' },
+      { t: 'mc', q: 'Wir können heute schwimmen. Wir brauchen ___.', o: ['eine Badehose', 'Skier', 'ein Pferd'], x: 'For schwimmen you need a Badehose.' },
+      { t: 'mc', q: 'Er will reiten. Er braucht ___.', o: ['ein Pferd', 'einen Ball', 'eine Badehose'], x: 'For reiten you need a Pferd.' },
+      { t: 'mc', q: 'Sie soll joggen. Sie braucht ___.', o: ['einen Jogginganzug', 'Inlineskates', 'Skier'], x: 'For joggen you need a Jogginganzug.' },
+      { t: 'mc', q: 'Kannst du Fußball spielen? Du brauchst ___.', o: ['einen Ball', 'Skier', 'einen Tennisschläger'], x: 'For Fußball you need a Ball.' },
+      { t: 'mc', q: 'Wir wollen Ski fahren. Wir brauchen ___.', o: ['Skier', 'Inlineskates', 'eine Badehose'], x: 'For Ski fahren you need Skier.' } ] },
     { id: 'p7b', h: 'Was ist das? · Buchstabensalat', from: 'S. 7', x: 'Put the letters in order. Nouns start with a capital letter.', qs: [
       { t: 'gap', q: 'Das ___ <small>(r-d-F-r-a-h-a)</small>', img: 'fahrrad', a: ['Fahrrad'] },
       { t: 'gap', q: 'Das ___ <small>(P-e-f-r-d)</small>', img: 'pferd', a: ['Pferd'] },
       { t: 'gap', q: 'Der ___ <small>(s-h-T-n-c-i-e-n-s-l-g-r-e-ä)</small>', img: 'tennisschlaeger', a: ['Tennisschläger', 'Tennisschlaeger'] },
       { t: 'gap', q: 'Die ___ <small>(k-S-e-i-r)</small>', img: 'skier', a: ['Skier'] } ] },
+    { id: 'p8', h: 'Was willst du? Was brauchst du? · Schreib Sätze', from: 'Übung 8', x: 'Beispiel: Ich will Tennis spielen. Ich brauche einen Tennisschläger. First the sport with will, then the thing with brauche (der → einen, das → ein, die → eine, Plural → no article).', qs: [
+      { t: 'order', w: 'Ich will reiten. Ich brauche ein Pferd.' }, { t: 'order', w: 'Ich will Ski fahren. Ich brauche Skier.' },
+      { t: 'order', w: 'Ich will surfen. Ich brauche ein Surfbrett.' }, { t: 'order', w: 'Ich will schwimmen. Ich brauche eine Badehose.' },
+      { t: 'order', w: 'Ich will Rad fahren. Ich brauche ein Fahrrad.' } ] },
     { id: 'p10a', h: 'deinen – dein – deine', from: 'S. 10', x: 'Akkusativ: der → deinen, das → dein, die → deine, Plural → deine.', qs: [
       { t: 'mc', q: 'Ich suche ___ Roller. (der Roller)', o: ['deinen', 'dein', 'deine'] },
       { t: 'mc', q: 'Ich suche ___ Schuhe. (Plural)', o: ['deine', 'deinen', 'dein'] },
@@ -157,6 +181,12 @@ lessons: [
       { t: 'tf', q: 'Die Deutschen interessieren sich nicht für Sport.', a: 0, x: 'Falsch: „Sehr viele Menschen interessieren sich für Sport.“' },
       { t: 'tf', q: 'Die beliebtesten Sportarten in Deutschland sind Fußball und Schwimmen.', a: 0, x: 'Falsch: Fußball und Tennis.' },
       { t: 'tf', q: 'Der Torwart schützt das Tor.', a: 1, x: 'Richtig: the goalkeeper protects the goal.' } ] },
+    { id: 'p12b', h: 'Lesen: Lukas und Sara planen ihren Sporttag', from: 'Lesen', x: 'Read the text above the question again.', qs: [
+      { t: 'mc', q: SPORTTAG + 'Was möchte Lukas spielen?', o: ['Fußball', 'Tennis', 'Reiten'], x: '„Lukas möchte Fußball spielen.“' },
+      { t: 'mc', q: SPORTTAG + 'Was braucht Sara zum Schwimmen?', o: ['einen Badeanzug', 'einen Jogginganzug', 'einen Tennisschläger'], x: '„Sara will schwimmen. Sie braucht einen Badeanzug.“' },
+      { t: 'mc', q: SPORTTAG + 'Welchen Sport machen sie zusammen?', o: ['Inlineskates fahren', 'Ski fahren', 'Reiten'], x: '„Danach wollen sie zusammen Inlineskates fahren.“' },
+      { t: 'tf', q: SPORTTAG + 'Lukas braucht einen Tennisschläger zum Fußballspielen.', a: 0, x: 'Falsch: Lukas braucht einen Ball und Sportschuhe.' },
+      { t: 'tf', q: SPORTTAG + 'Am Ende möchten sie joggen.', a: 1, x: 'Richtig: „Am Ende des Tages möchten sie im Park joggen.“' } ] },
     { id: 'p14', h: 'Test · Wähle aus!', from: 'S. 14', qs: [
       { t: 'mc', q: '___ MP3-Player ist neu.', o: ['Mein', 'Deine', 'Meine'], x: 'der MP3-Player (Nominativ) → mein (no ending).' },
       { t: 'mc', q: 'Das sind ___ Socken.', o: ['unsere', 'deinen', 'euer'], x: 'Socken is plural → unsere.' },

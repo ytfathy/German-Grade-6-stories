@@ -406,7 +406,7 @@ body::before{opacity:.45;background-image:radial-gradient(#fff 2px,transparent 2
 <div class="ov hide" id="vov" role="dialog" aria-modal="true" aria-label="Story video"><div class="vbox"><div class="vbar"><span id="vTitle">PB3 und das Gemüse · Geschichte</span><button id="vClose">Schließen · Close</button></div><video id="vid" controls playsinline preload="none"></video></div></div>
 <div class="ov hide" id="ov"><canvas id="cv"></canvas><div class="medal" id="medal"></div></div>
 
-<script src="books/a2-1/content.js?v=3"></script>
+<script src="books/a2-1/content.js?v=5"></script>
 <script>
 {
 const CATS=[
@@ -647,7 +647,10 @@ const GL=[
   voc:'Sie sind im Dorf=They are in the village;steigen in eine Kiste=get into a box;damit=so that;niemand=nobody;sieht=sees;hilft=helps;Danke=Thank you;Alex hilft ihnen=Alex helps them'},
  {id:'s3',g:'story',sm:'Buch Seite 10',pg:10,c:'#D4F0C8',de:'Teil 3 · Auf dem Markt',en:'Alex buys fruit and vegetables',
   txt:'Alex kauft Obst und Gemüse. Er kauft Zitronen und Karotten und Kartoffeln und Orangen und Zwiebeln und Bananen und Trauben und Birnen und Tomaten und eine halbe Wassermelone. PB3 und Petra schauen aus der Kiste. Alles ist so interessant! Sie freuen sich!',
-  voc:'kauft=buys;Obst und Gemüse=fruit and vegetables;Zitronen=lemons;Karotten=carrots;Kartoffeln=potatoes;Orangen=oranges;Zwiebeln=onions;Bananen=bananas;Trauben=grapes;Birnen=pears;Tomaten=tomatoes;eine halbe Wassermelone=half a watermelon;schauen aus der Kiste=look out of the box;Alles ist so interessant!=Everything is so interesting!;Sie freuen sich=They are happy / excited'}];
+  voc:'kauft=buys;Obst und Gemüse=fruit and vegetables;Zitronen=lemons;Karotten=carrots;Kartoffeln=potatoes;Orangen=oranges;Zwiebeln=onions;Bananen=bananas;Trauben=grapes;Birnen=pears;Tomaten=tomatoes;eine halbe Wassermelone=half a watermelon;schauen aus der Kiste=look out of the box;Alles ist so interessant!=Everything is so interesting!;Sie freuen sich=They are happy / excited'},
+ {id:'s4',g:'story',sm:'Lesetext',c:'#F9C8D8',de:'Lesen · Beim Einkaufen',en:'Yasmin goes shopping with her father',
+  txt:'Ich heiße Yasmin und ich bin elf Jahre alt. Am Donnerstag gehe ich mit meinem Vater in den Supermarkt. Wir brauchen Essen für das Abendessen. Zuerst gehen wir zum Obst. Mein Vater kauft Äpfel und Bananen. Ich möchte Erdbeeren, aber sie sind sehr teuer. Heute kaufen wir keine Erdbeeren. Dann gehen wir zur Milch. Wir nehmen Milch, Käse und Butter. Der Käse kostet drei Euro fünfzig. Mein Vater sagt: „Das ist zu viel!“ Aber er kauft ihn. Ich möchte auch Schokolade. Mein Vater lacht und sagt: „Eine Tafel, nicht zwei!“ An der Kasse bezahlen wir 24 Euro. Ich trage die Tasche nach Hause. Sie ist schwer! Zu Hause kochen wir Nudeln mit Tomaten. Das Essen ist sehr lecker.',
+  voc:'beim Einkaufen=shopping;der Supermarkt=supermarket;das Abendessen=dinner;zuerst=first;die Erdbeeren=strawberries;teuer=expensive;dann=then;der Käse=cheese;die Butter=butter;kostet=costs;zu viel=too much;eine Tafel Schokolade=a bar of chocolate;lacht=laughs;die Kasse=checkout;bezahlen=pay;trage=carry;die Tasche=bag;schwer=heavy;kochen=cook;die Nudeln=pasta;lecker=tasty'}];
 // lesson|type|prompt|correct|wrong|wrong — M: ___ is a gap (" … " fills two gaps), B: build the sentence, O: put the words in order,
 // Q: story question (text in brackets is not read aloud), R: richtig/falsch statement|R or F|correction from the book
 const GRAW=`konj|M|ich ___ (können)|kann|kannst|können
@@ -706,7 +709,17 @@ s3|Q|Wie ist alles für PB3 und Petra?|interessant|langweilig|komisch
 s3|R|Alex kauft Obst und Gemüse.|R
 s3|R|Er kauft eine ganze Wassermelone.|F|Er kauft eine halbe Wassermelone.
 s3|R|PB3 und Petra schlafen in der Kiste.|F|Sie schauen aus der Kiste.
-s3|R|PB3 und Petra freuen sich.|R`;
+s3|R|PB3 und Petra freuen sich.|R
+s4|Q|Wann geht Yasmin in den Supermarkt?|am Donnerstag|am Montag|am Dienstag
+s4|Q|Warum kauft Yasmin keine Erdbeeren?|Die Erdbeeren sind sehr teuer.|Sie mag keine Erdbeeren.|Der Supermarkt hat keine Erdbeeren.
+s4|Q|Mit wem geht Yasmin einkaufen?|mit dem Vater|mit dem Bruder|mit der Mutter
+s4|Q|Was kostet der Käse?|3 Euro 50|4 Euro|3 Euro 15
+s4|Q|Was kocht die Familie zu Hause?|Nudeln mit Tomaten|Reis mit Gemüse|Suppe
+s4|R|Sie kauft 2 Tafeln Schokolade.|F|Der Vater sagt: „Eine Tafel, nicht zwei!“
+s4|R|An der Kasse bezahlen sie vierundzwanzig Euro.|R
+s4|R|Sie trägt die Tasche nach Hause.|R
+s4|R|Das Essen ist nicht lecker.|F|Das Essen ist sehr lecker.
+s4|R|Sie kaufen Obst und Gemüse.|F|Sie kaufen Obst, Milch, Käse, Butter und Schokolade.`;
 // grammar lessons open with the rules and vocabulary from the W1 slides (Die Modalverben, KB S.8–10)
 const PRON=['ich','du','er, sie, es','wir','ihr','sie / Sie'];
 const ctab=(v,f)=>`<table class="ctab"><caption>${v}</caption>${f.split(' ').map((x,i)=>`<tr><td>${PRON[i]}</td><td><b>${x}</b></td></tr>`).join('')}</table>`;
@@ -746,7 +759,7 @@ const qKey=q=>q.l+'|'+q.p+(q.img?'|'+q.img:''),QBYKEY=new Map(GQ.map(q=>[qKey(q)
 // the right answer of a question, the full German sentence to read aloud, and the text shown as the correct answer
 function qInfo(q){const rf=q.t==='R',right=q.t==='O'?q.p:rf?(q.opts[0]==='R'?'Richtig':'Falsch'):q.opts[0],parts=right.split(' … ');
  const filled=()=>{let i=0;return q.p.replace(/___/g,()=>`<mark>${parts[i++]}</mark>`)};
- const full=(q.t==='M'?filled().replace(/<\/?mark>/g,''):rf?(q.opts[0]==='R'?q.p:q.opts[1]):right).replace(/\s*\(.*?\)/g,'');
+ const full=(q.t==='M'?filled().replace(/<\/?mark>/g,''):rf?(q.opts[0]==='R'?q.p:q.opts[1]):right).replace(/<[^>]+>/g,' ').replace(/\s*\(.*?\)/g,'');
  return{rf,right,filled,full,shown:rf&&q.opts[1]?`${right} — ${q.opts[1]}`:right}}
 // story lessons open with the book page, its text and the page's word list before the questions
 function gRead(){const L=G.L,voc=L.voc.split(';').map(p=>p.split('='));
