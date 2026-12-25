@@ -169,6 +169,15 @@ h1,h2,h3{line-height:1.15;margin:0}
 .stars{font-size:34px;letter-spacing:6px}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
+/* writing space */
+.wbtn{margin:0 0 16px}
+.m-write{--acc:var(--lemon)}
+.wtask{margin:0;padding-left:22px;display:grid;gap:4px}
+.wbox{display:grid;gap:10px}
+.wbox textarea{width:100%;border-radius:14px;border:2px solid var(--line2);padding:0 14px;font:inherit;font-size:18px;line-height:36px;resize:vertical;color:var(--ink);background:repeating-linear-gradient(#fff 0 34px,var(--sky) 34px 36px) local}
+.wbox textarea:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px var(--lemon)}
+.whelp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+
 /* practice + review lists */
 .slist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sitem{border:2px solid var(--line);border-radius:16px;background:#fff;padding:14px;text-decoration:none;display:grid;gap:6px;align-content:start}
@@ -186,7 +195,7 @@ h1,h2,h3{line-height:1.15;margin:0}
 .flip .en{font-size:16px;font-weight:600}
 
 @media(max-width:760px){
-  .lgrid,.slist{grid-template-columns:minmax(0,1fr)}
+  .lgrid,.slist,.whelp{grid-template-columns:minmax(0,1fr)}
   .hero{grid-template-columns:minmax(0,1fr)}
   .cover{width:76px;height:96px;font-size:13px}
   .tab{padding:8px 6px;text-align:center}.tab b{font-size:14px}.tab span{display:none}

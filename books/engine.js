@@ -1,5 +1,5 @@
 /* Book module engine — reads window.BOOK (books/<id>/content.js) and renders dashboard, Learn, Check, Practice and Review.
-   Routes (hash): #/  ·  #/l/<lesson>/learn/<step>  ·  #/l/<lesson>/check  ·  #/l/<lesson>/practice[/<section>]  ·  #/l/<lesson>/review[/fehler|/mix]
+   Routes (hash): #/  ·  #/l/<lesson>/learn/<step>  ·  #/l/<lesson>/check  ·  #/l/<lesson>/practice[/<section>]  ·  #/l/<lesson>/review[/fehler|/mix]  ·  #/l/<lesson>/write (lessons with write:{})
    Progress is kept in this browser (localStorage), per book: the main program has no student accounts beyond the Google sign-in gate. */
 (() => {
 const B = window.BOOK, app = document.getElementById('app'), KEY = 'iee-book:' + B.id;
@@ -43,6 +43,7 @@ function route() {
   if (tab === 'learn') return learn(L, Math.min(+(p[3] || 0), L.learn.length - 1));
   if (tab === 'check') return check(L);
   if (tab === 'practice') return p[3] ? runSection(L, p[3]) : practice(L);
+  if (tab === 'write' && L.write) return write(L);
   if (tab === 'review') return p[3] ? runReview(L, p[3]) : review(L);
   home();
 }
@@ -72,6 +73,7 @@ function frame(L, tab, body) {
    <div class="row">${pr ? `<a class="b" href="#/l/${pr.id}/learn/0">‹ ${esc(pr.short)}</a>` : ''}${nx ? `<a class="b" href="#/l/${nx.id}/learn/0">${esc(nx.short)} ›</a>` : ''}</div></section>
    <nav class="tabs">${[['learn', 'Lernen', 'Learn & understand', '0'], ['practice', 'Üben', 'Practise & test yourself', ''], ['review', 'Wiederholen', 'Review', '']].map(([k, de, en, s]) =>
      `<a class="tab t-${k} ${tab === k ? 'on' : ''}" href="#/l/${L.id}/${k}${s ? '/' + s : ''}" ${tab === k ? 'aria-current="page"' : ''}><b>${de}</b><span>${en}</span></a>`).join('')}</nav>
+   ${L.write && tab !== 'write' ? `<a class="resume wbtn" href="#/l/${L.id}/write"><span><small>Writing Space</small><b>✍️ ${esc(L.write.h)}</b></span><span class="b">Schreiben · write ›</span></a>` : ''}
    <div class="m-${tab}"><div class="panel">${body}</div></div>`;
   scrollTo(0, 0);
 }
@@ -138,6 +140,31 @@ function runSection(L, sid) {
     done: (sc, n) => { const pc = Math.round(sc / n * 100), p = LP(L.id); p.best[sec.id] = Math.max(p.best[sec.id] || 0, pc); save();
       return `<div class="row" style="justify-content:center"><a class="b go" href="${nx ? `#/l/${L.id}/practice/${nx.id}` : `#/l/${L.id}/review`}">${nx ? `Nächste Übung: ${nx.h} ›` : 'Zum Wiederholen ›'}</a><button class="b" data-again="1">Nochmal · try again</button><a class="b" href="#/l/${L.id}/practice">Alle Übungen</a></div>`; },
     again: () => runSection(L, sid) });
+}
+
+/* ---------- writing space (saved in this browser, not graded) ---------- */
+function write(L) {
+  const w = L.write, p = LP(L.id);
+  const table = t => `<div><h3 style="margin-bottom:8px">${t.h}</h3>${stepBody({ type: 'table', head: t.head, rows: t.rows })}</div>`;
+  frame(L, 'write', `<div class="shead"><span class="from">Writing Space</span><h2>${esc(w.h)}</h2><p>${w.intro}</p></div>
+   <div class="read"><h3>Your Task</h3><ol class="wtask">${w.task.map(t => `<li>${t}</li>`).join('')}</ol></div>
+   <div><h3>Satzanfänge – Sentence Starters</h3><p class="muted" style="margin:4px 0 8px">Tap one to add it to your text.</p><div class="row">${w.starters.map(s => `<button class="tok wst">${esc(s)}</button>`).join('')}</div></div>
+   <div class="wbox"><label for="wt"><b>Dein Text · your text</b></label><textarea id="wt" lang="de" rows="11" spellcheck="false" autocomplete="off"></textarea>
+   <div class="keys" aria-label="Sonderzeichen">${['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'].map(c => `<button type="button">${c}</button>`).join('')}</div>
+   <div class="chips" id="wc"></div><p class="muted" style="margin:0;font-size:14px">Your text is saved on this device. The app counts words and checks the two phrases; it does not correct grammar or spelling.</p></div>
+   <div class="whelp">${w.help.map(table).join('')}</div>`);
+  const ta = app.querySelector('#wt'), wc = app.querySelector('#wc');
+  const chip = (ok, t) => `<span class="chip ${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${t}</span>`;
+  const upd = () => { p.write = ta.value; save();
+    const n = (ta.value.match(/[\p{L}\d]+(?:[-'’][\p{L}\d]+)*/gu) || []).length;
+    // both word orders count: "Ich will …" and "In meiner Freizeit will ich …"
+    const has = u => { const [a, b] = u.split(' '); return new RegExp(`\\b(${a}\\s+${b}|${b}\\s+${a})\\b`, 'i').test(ta.value); };
+    wc.innerHTML = chip(n >= w.min && n <= w.max, `${n} Wörter · Ziel ${w.min}–${w.max}`) + w.use.map(u => chip(has(u), `„${u} …“`)).join(''); };
+  const put = t => { ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end'); ta.focus(); upd(); };
+  ta.value = p.write || ''; ta.setSelectionRange(ta.value.length, ta.value.length); ta.oninput = upd; upd();
+  app.querySelectorAll('.keys button').forEach(b => b.onclick = () => put(b.textContent));
+  app.querySelectorAll('.wst').forEach(b => b.onclick = () => { const before = ta.value.slice(0, ta.selectionStart);
+    put((before && !/\s$/.test(before) ? ' ' : '') + b.textContent.split(/ einen\/| ?…/)[0] + ' '); });
 }
 
 /* ---------- review ---------- */
